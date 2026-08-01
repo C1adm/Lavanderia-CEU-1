@@ -1,0 +1,94 @@
+<h2 class="sr-only">Prévia interativa do site de agendamento da lavanderia, com aviso de regras, seleção de dia e grade de horários das duas máquinas</h2>
+
+<div style="background: var(--bg-warning); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 16px;">
+  <p style="font-size: 14px; font-weight: 500; color: var(--text-warning); margin: 0 0 6px;">Guia de agendamento (blocos de 2 horas)</p>
+  <p style="font-size: 13px; color: var(--text-secondary); margin: 0 0 4px;">1 horário (2h): roupas do dia a dia, rápidas ou delicadas, nível baixo ou médio.</p>
+  <p style="font-size: 13px; color: var(--text-secondary); margin: 0;">2 horários seguidos (4h): ciclos longos, nível alto/máximo, ou enxágue duplo.</p>
+</div>
+
+<div style="display:flex; align-items:center; justify-content:space-between; margin-bottom: 12px;">
+  <div>
+    <p style="font-size: 15px; font-weight: 500; margin: 0;">Ana Torres</p>
+    <p style="font-size: 13px; color: var(--text-secondary); margin: 0;">Quarto 204</p>
+  </div>
+  <label style="font-size: 13px; color: var(--text-secondary);">
+    Dia
+    <input type="date" id="date" value="2026-08-03" style="margin-left:6px;">
+  </label>
+</div>
+
+<div style="margin-bottom: 16px;">
+  <p style="font-size: 13px; color: var(--text-secondary); margin: 0 0 4px;" id="usage-label">Uso desta semana: 1 / 4 horários</p>
+  <div style="height: 6px; background: var(--surface-1); border-radius: 4px; overflow: hidden;">
+    <div id="usage-fill" style="height: 100%; width: 25%; background: var(--fill-accent); border-radius: 4px;"></div>
+  </div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px;">
+  <div>
+    <p style="font-size: 13px; font-weight: 500; margin: 0 0 8px;">Máquina A</p>
+    <div id="col-A"></div>
+  </div>
+  <div>
+    <p style="font-size: 13px; font-weight: 500; margin: 0 0 8px;">Máquina B</p>
+    <div id="col-B"></div>
+  </div>
+</div>
+
+<script>
+const SLOTS = [
+  {i:0, label:"06:00 - 08:00"},
+  {i:1, label:"09:00 - 11:00"},
+  {i:2, label:"12:00 - 14:00"},
+  {i:3, label:"15:00 - 17:00"},
+  {i:4, label:"18:00 - 20:00"},
+  {i:5, label:"21:00 - 23:00"}
+];
+
+const state = {
+  A: {0:{name:"Quarto 108"}, 3:{name:"Quarto 305"}},
+  B: {1:{name:"Você", mine:true}}
+};
+let myCount = 1;
+
+function render() {
+  ["A","B"].forEach(m => {
+    const col = document.getElementById("col-"+m);
+    col.innerHTML = "";
+    SLOTS.forEach(s => {
+      const booked = state[m][s.i];
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex; align-items:center; justify-content:space-between; border:0.5px solid var(--border); border-radius:var(--radius); padding:8px 10px; margin-bottom:6px; font-size:13px;";
+      if (booked) {
+        row.style.background = booked.mine ? "var(--bg-success)" : "var(--surface-1)";
+      }
+      const left = document.createElement("span");
+      left.textContent = s.label;
+      const right = document.createElement("span");
+      if (booked) {
+        right.textContent = booked.mine ? "Sua reserva" : "Ocupado - " + booked.name;
+        right.style.color = booked.mine ? "var(--text-success)" : "var(--text-muted)";
+        right.style.fontSize = "12px";
+      } else {
+        const btn = document.createElement("button");
+        btn.textContent = "Reservar";
+        btn.style.fontSize = "12px";
+        btn.style.padding = "4px 10px";
+        btn.onclick = () => {
+          if (myCount >= 4) return;
+          state[m][s.i] = {name:"Você", mine:true};
+          myCount++;
+          render();
+        };
+        right.appendChild(btn);
+      }
+      row.appendChild(left);
+      row.appendChild(right);
+      col.appendChild(row);
+    });
+  });
+  document.getElementById("usage-label").textContent = "Uso desta semana: " + myCount + " / 4 horários";
+  document.getElementById("usage-fill").style.width = Math.min(100, myCount/4*100) + "%";
+}
+render();
+</script>
